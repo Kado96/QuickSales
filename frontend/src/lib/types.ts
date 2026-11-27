@@ -301,3 +301,246 @@ export interface PaginatedResponse<T> {
     results: T[];
 }
 
+// ==============================================
+// Taxonomie & Profil Candidat Enrichi
+// ==============================================
+
+export interface TaxonomySubCategory {
+    id: number;
+    category: number;
+    name: string;
+    name_en?: string;
+    slug: string;
+    description?: string;
+    is_active: boolean;
+    display_order: number;
+}
+
+export interface TaxonomyCategory {
+    id: number;
+    name: string;
+    name_en?: string;
+    slug: string;
+    description?: string;
+    icon?: string;
+    is_active: boolean;
+    display_order: number;
+    subcategories: TaxonomySubCategory[];
+}
+
+export interface TaxonomyEducationLevel {
+    id: number;
+    name: string;
+    name_en?: string;
+    code: string;
+    rank: number;
+    description?: string;
+    is_active: boolean;
+}
+
+export interface TaxonomySkill {
+    id: number;
+    name: string;
+    name_en?: string;
+    slug: string;
+    category: number | null;
+    category_name: string | null;
+    description?: string;
+    is_active: boolean;
+}
+
+export interface ProfileUserSummary {
+    id: number;
+    username: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+}
+
+export interface ProfileSkillItem {
+    id?: number;
+    skill: number;
+    skill_name?: string;
+    skill_detail?: TaxonomySkill;
+    proficiency: number;
+    proficiency_label?: string;
+    years_experience: number;
+    created_at?: string;
+}
+
+export interface TrainingCertificationItem {
+    id?: number;
+    title: string;
+    institution: string;
+    category: number | null;
+    category_name?: string | null;
+    skills: number[];
+    skills_detail?: TaxonomySkill[];
+    obtained_date: string | null;
+    expiration_date: string | null;
+    credential_id: string;
+    credential_url: string;
+    certificate_file?: string | null;
+    certificate_file_url?: string | null;
+    is_verified?: boolean;
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface ProfileCVItem {
+    id: number;
+    title: string;
+    file: string;
+    file_url: string | null;
+    is_primary: boolean;
+    uploaded_at: string;
+}
+
+export type CandidateAvailability =
+    | 'immediate'
+    | '1_month'
+    | '3_months'
+    | 'freelance'
+    | 'unavailable';
+
+export interface CandidateProfile {
+    id: number;
+    user: ProfileUserSummary;
+    headline: string;
+    bio: string;
+    phone: string;
+    location: string;
+    primary_category: number | null;
+    primary_category_detail: TaxonomyCategory | null;
+    secondary_categories: number[];
+    secondary_categories_detail: TaxonomyCategory[];
+    subcategories: number[];
+    subcategories_detail: TaxonomySubCategory[];
+    education_level: number | null;
+    education_level_detail: TaxonomyEducationLevel | null;
+    field_of_study: string;
+    years_of_experience: number;
+    availability: CandidateAvailability;
+    is_open_to_opportunities: boolean;
+    skills: ProfileSkillItem[];
+    trainings: TrainingCertificationItem[];
+    cvs: ProfileCVItem[];
+    completion_percentage: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface CandidateProfileUpdatePayload {
+    first_name?: string;
+    last_name?: string;
+    headline?: string;
+    bio?: string;
+    phone?: string;
+    location?: string;
+    primary_category?: number | null;
+    secondary_categories?: number[];
+    subcategories?: number[];
+    education_level?: number | null;
+    field_of_study?: string;
+    years_of_experience?: number;
+    availability?: CandidateAvailability;
+    is_open_to_opportunities?: boolean;
+    skills_input?: Array<{
+        skill: number;
+        proficiency: number;
+        years_experience: number;
+    }>;
+    trainings_input?: Array<{
+        title: string;
+        institution: string;
+        category: number | null;
+        skills: number[];
+        obtained_date: string | null;
+        expiration_date: string | null;
+        credential_id: string;
+        credential_url: string;
+    }>;
+}
+
+// ==============================================
+// Moteur d'Opportunités & Matching
+// ==============================================
+
+export interface OpportunitySkillItem {
+    id: number;
+    skill: number;
+    skill_name: string;
+    skill_slug: string;
+    requirement_type: 'required' | 'preferred';
+    requirement_label: string;
+    weight: number;
+}
+
+export interface MatchBreakdownEntry {
+    score: number;
+    max: number;
+    matched?: boolean;
+    reason?: string;
+    [key: string]: unknown;
+}
+
+export interface MatchBreakdown {
+    category: MatchBreakdownEntry;
+    education: MatchBreakdownEntry;
+    skills: MatchBreakdownEntry;
+    training: MatchBreakdownEntry;
+}
+
+export type OpportunityType = 'job' | 'internship' | 'freelance' | 'mission' | 'training';
+export type ContractType = 'cdi' | 'cdd' | 'stage' | 'freelance' | 'prestation' | 'temps_partiel';
+export type WorkMode = 'onsite' | 'remote' | 'hybrid';
+
+export interface Opportunity {
+    id: number;
+    title: string;
+    slug: string;
+    company_name: string;
+    summary: string;
+    description: string;
+    opportunity_type: OpportunityType;
+    opportunity_type_label: string;
+    contract_type: ContractType;
+    contract_type_label: string;
+    work_mode: WorkMode;
+    work_mode_label: string;
+    location: string;
+    category: number;
+    category_detail: TaxonomyCategory | null;
+    subcategory: number | null;
+    subcategory_detail: TaxonomySubCategory | null;
+    min_education_level: number | null;
+    min_education_level_detail: TaxonomyEducationLevel | null;
+    min_experience_years: number;
+    salary_min: string | null;
+    salary_max: string | null;
+    currency: string;
+    requires_training_certification: boolean;
+    status: 'draft' | 'published' | 'closed' | 'archived';
+    is_featured: boolean;
+    deadline: string | null;
+    skills: OpportunitySkillItem[];
+    match_score: number | null;
+    match_breakdown: MatchBreakdown | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface OpportunitiesFeedResponse {
+    has_profile: boolean;
+    profile_completion: number;
+    counts: {
+        recommended: number;
+        similar: number;
+        catalog_total: number;
+    };
+    recommended: Opportunity[];
+    similar: Opportunity[];
+    catalog: Opportunity[];
+}
+
+

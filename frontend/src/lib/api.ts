@@ -18,6 +18,14 @@ import type {
     DiocesePresentation,
     Comment,
     PaginatedResponse,
+    TaxonomyCategory,
+    TaxonomyEducationLevel,
+    TaxonomySkill,
+    CandidateProfile,
+    CandidateProfileUpdatePayload,
+    ProfileCVItem,
+    Opportunity,
+    OpportunitiesFeedResponse,
 } from './types';
 
 import axios from 'axios';
@@ -60,15 +68,18 @@ api.interceptors.response.use(
             console.warn('[API] Erreur 401 détectée - Redirection vers login');
 
             // Ne pas rediriger si on est déjà sur la page de login ou si c'est une requête de refresh qui a échoué
-            const isLoginRequest = error.config.url.includes('/login');
-            const isRefreshRequest = error.config.url.includes('/refresh');
+            const isLoginRequest = error.config?.url?.includes('/login');
+            const isRefreshRequest = error.config?.url?.includes('/refresh');
             const isLoginPage = window.location.pathname.includes('/admin/login');
+            const isAdminRoute = window.location.pathname.startsWith('/admin');
 
             if (!isLoginRequest && !isRefreshRequest && !isLoginPage) {
-                // Clear tokens and redirect
                 localStorage.removeItem('token');
                 localStorage.removeItem('refresh');
-                window.location.href = '/admin/login';
+                localStorage.removeItem('user');
+                if (isAdminRoute) {
+                    window.location.href = '/admin/login';
+                }
             }
         }
         return Promise.reject(error);
@@ -263,6 +274,136 @@ export async function likeComment(commentId: number): Promise<{ likes: number } 
         return null;
     }
 }
+
+// ==============================================
+// Taxonomie (Catégories, Niveaux d'études, Compétences)
+// ==============================================
+
+/** Récupérer toutes les catégories avec leurs sous-catégories actives */
+export async function fetchTaxonomyCategories(): Promise<TaxonomyCategory[]> {
+    const response = await api.get<TaxonomyCategory[] | PaginatedResponse<TaxonomyCategory>>('/api/taxonomy/categories/');
+    const data = response.data;
+    return Array.isArray(data) ? data : (data?.results ?? []);
+}
+
+/** Récupérer tous les niveaux d'études ordonnés par rang */
+export async function fetchTaxonomyEducationLevels(): Promise<TaxonomyEducationLevel[]> {
+    const response = await api.get<TaxonomyEducationLevel[] | PaginatedResponse<TaxonomyEducationLevel>>('/api/taxonomy/education-levels/');
+    const data = response.data;
+    return Array.isArray(data) ? data : (data?.results ?? []);
+}
+
+/** Récupérer les compétences disponibles (optionnellement filtrées par catégorie) */
+export async function fetchTaxonomySkills(categoryId?: number): Promise<TaxonomySkill[]> {
+    const query = categoryId ? `?category=${categoryId}` : '';
+    const response = await api.get<TaxonomySkill[] | PaginatedResponse<TaxonomySkill>>(`/api/taxonomy/skills/${query}`);
+    const data = response.data;
+    return Array.isArray(data) ? data : (data?.results ?? []);
+}
+
+// ==============================================
+// Profil Candidat Enrichi (/api/profile/me/)
+// ==============================================
+
+/** Récupérer le profil enrichi du candidat connecté */
+export async function fetchCandidateProfile(): Promise<CandidateProfile> {
+    const response = await api.get<CandidateProfile>('/api/profile/me/');
+    return response.data;
+}
+
+/** Mettre à jour partiellement le profil du candidat connecté */
+export async function updateCandidateProfile(
+    payload: CandidateProfileUpdatePayload
+): Promise<CandidateProfile> {
+    const response = await api.patch<CandidateProfile>('/api/profile/me/', payload);
+    return response.data;
+}
+
+/** Téléverser un fichier CV (.pdf, .doc, .docx) */
+export async function uploadCandidateCV(
+    file: File,
+    title = 'Mon CV',
+    isPrimary = true
+): Promise<ProfileCVItem> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', title);
+    formData.append('is_primary', String(isPrimary));
+
+    const response = await api.post<ProfileCVItem>('/api/profile/me/cvs/', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    });
+    return response.data;
+}
+
+/** Définir un CV existant comme CV principal */
+export async function setPrimaryCandidateCV(cvId: number): Promise<ProfileCVItem> {
+    const response = await api.patch<ProfileCVItem>(`/api/profile/me/cvs/${cvId}/`, {
+        is_primary: true,
+    });
+    return response.data;
+}
+
+/** Supprimer un CV */
+export async function deleteCandidateCV(cvId: number): Promise<void> {
+    await api.delete(`/api/profile/me/cvs/${cvId}/`);
+}
+
+// ==============================================
+// Moteur d'Opportunités & Feed (/api/opportunities/)
+// ==============================================
+
+/** Récupérer le feed partitionné (Recommandées, Similaires, Aperçu Catalogue) */
+export async function fetchOpportunitiesFeed(params?: {
+    recommended_limit?: number;
+    similar_limit?: number;
+    catalog_limit?: number;
+}): Promise<OpportunitiesFeedResponse> {
+    const response = await api.get<OpportunitiesFeedResponse>('/api/opportunities/feed/', {
+        params,
+    });
+    return response.data;
+}
+
+export interface OpportunityCatalogFilters {
+    search?: string;
+    category?: string | number;
+    opportunity_type?: string;
+    contract_type?: string;
+    work_mode?: string;
+    page?: number;
+}
+
+/** Récupérer le catalogue complet des opportunités avec recherche et filtres */
+export async function fetchOpportunitiesCatalog(
+    filters?: OpportunityCatalogFilters
+): Promise<PaginatedResponse<Opportunity>> {
+    const cleanParams: Record<string, string | number> = {};
+    if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '' && value !== 'all') {
+                cleanParams[key] = value;
+            }
+        });
+    }
+    const response = await api.get<PaginatedResponse<Opportunity> | Opportunity[]>(
+        '/api/opportunities/',
+        { params: cleanParams }
+    );
+    const data = response.data;
+    if (Array.isArray(data)) {
+        return {
+            count: data.length,
+            next: null,
+            previous: null,
+            results: data,
+        };
+    }
+    return data;
+}
+
 
 
 

@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { label: "nav_home", href: "/" },
   { label: "nav_about", href: "/a-propos" },
+  { label: "nav_opportunities", href: "/opportunites" },
+  { label: "nav_profile", href: "/profil" },
   { label: "nav_news", href: "/actualites" },
   { label: "nav_contact", href: "/contact" },
 ];
@@ -107,8 +109,22 @@ const Header = () => {
           {navItems.map((item) => {
             // Déterminer le libellé par défaut selon la langue courante
             const defaultLabels: Record<string, Record<string, string>> = {
-              fr: { nav_home: "Accueil", nav_about: "À Propos", nav_news: "Actualités", nav_contact: "Contact" },
-              en: { nav_home: "Home", nav_about: "About Us", nav_news: "News", nav_contact: "Contact" }
+              fr: {
+                nav_home: "Accueil",
+                nav_about: "À Propos",
+                nav_opportunities: "Opportunités",
+                nav_profile: "Mon Profil",
+                nav_news: "Actualités",
+                nav_contact: "Contact",
+              },
+              en: {
+                nav_home: "Home",
+                nav_about: "About Us",
+                nav_opportunities: "Opportunities",
+                nav_profile: "My Profile",
+                nav_news: "News",
+                nav_contact: "Contact",
+              },
             };
 
             const currentLang = lang === 'en' ? 'en' : 'fr';
@@ -276,8 +292,22 @@ const Header = () => {
                 <nav className="flex flex-col gap-2">
                     {navItems.map((item, idx) => {
                       const defaultLabels: Record<string, Record<string, string>> = {
-                        fr: { nav_home: "Accueil", nav_about: "À Propos", nav_news: "Actualités", nav_contact: "Contact" },
-                        en: { nav_home: "Home", nav_about: "About Us", nav_news: "News", nav_contact: "Contact" }
+                        fr: {
+                          nav_home: "Accueil",
+                          nav_about: "À Propos",
+                          nav_opportunities: "Opportunités",
+                          nav_profile: "Mon Profil",
+                          nav_news: "Actualités",
+                          nav_contact: "Contact",
+                        },
+                        en: {
+                          nav_home: "Home",
+                          nav_about: "About Us",
+                          nav_opportunities: "Opportunities",
+                          nav_profile: "My Profile",
+                          nav_news: "News",
+                          nav_contact: "Contact",
+                        },
                       };
                       const currentLang = lang === 'en' ? 'en' : 'fr';
                       let label = defaultLabels[currentLang][item.label] || t(item.label);

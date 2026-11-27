@@ -5,21 +5,32 @@
 from django.db import migrations, models
 
 
+def _add_column(table, column, sql_type):
+    def _forwards(apps, schema_editor):
+        connection = schema_editor.connection
+        if connection.vendor == 'sqlite':
+            # Sous SQLite, vérifie si la colonne existe déjà
+            with connection.cursor() as cursor:
+                cursor.execute(f"PRAGMA table_info({table})")
+                columns = [row[1] for row in cursor.fetchall()]
+                if column not in columns:
+                    cursor.execute(f'ALTER TABLE "{table}" ADD COLUMN "{column}" {sql_type}')
+        elif connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute(f"""
+                    DO $$ BEGIN
+                        IF NOT EXISTS (
+                            SELECT 1 FROM information_schema.columns
+                            WHERE table_name='{table}' AND column_name='{column}'
+                        ) THEN
+                            ALTER TABLE "{table}" ADD COLUMN "{column}" {sql_type};
+                        END IF;
+                    END $$;
+                """)
+    return migrations.RunPython(_forwards, migrations.RunPython.noop)
+
 def _safe_add(table, column, sql_type):
-    """RunSQL that adds a column only if it does not already exist (PostgreSQL)."""
-    return migrations.RunSQL(
-        sql=f"""
-            DO $$ BEGIN
-                IF NOT EXISTS (
-                    SELECT 1 FROM information_schema.columns
-                    WHERE table_name='{table}' AND column_name='{column}'
-                ) THEN
-                    ALTER TABLE "{table}" ADD COLUMN "{column}" {sql_type};
-                END IF;
-            END $$;
-        """,
-        reverse_sql=f'ALTER TABLE "{table}" DROP COLUMN IF EXISTS "{column}";',
-    )
+    return _add_column(table, column, sql_type)
 
 
 class Migration(migrations.Migration):

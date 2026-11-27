@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
     fetchAnnouncements,
@@ -15,6 +15,17 @@ import {
     fetchTeamMembers,
     fetchDiocesePresentation,
     fetchParoissesPresentation,
+    fetchTaxonomyCategories,
+    fetchTaxonomyEducationLevels,
+    fetchTaxonomySkills,
+    fetchCandidateProfile,
+    updateCandidateProfile,
+    uploadCandidateCV,
+    setPrimaryCandidateCV,
+    deleteCandidateCV,
+    fetchOpportunitiesFeed,
+    fetchOpportunitiesCatalog,
+    type OpportunityCatalogFilters,
 } from '@/lib/api';
 import type {
     Announcement,
@@ -31,6 +42,14 @@ import type {
     TeamMember,
     DiocesePresentation,
     ParoissesPresentation,
+    TaxonomyCategory,
+    TaxonomyEducationLevel,
+    TaxonomySkill,
+    CandidateProfile,
+    CandidateProfileUpdatePayload,
+    OpportunitiesFeedResponse,
+    Opportunity,
+    PaginatedResponse,
 } from '@/lib/types';
 
 /** Images par défaut pour les actualités/témoignages (vide par défaut pour utiliser les placeholders dynamiques) */
@@ -256,4 +275,131 @@ export function useParoissesPresentation() {
         staleTime: 1000,
     });
 }
+
+// ==============================================
+// Hooks Taxonomie, Profil Candidat & Opportunités
+// ==============================================
+
+/**
+ * Hook pour récupérer les catégories et leurs sous-catégories
+ */
+export function useTaxonomyCategories() {
+    return useQuery<TaxonomyCategory[]>({
+        queryKey: ['taxonomy-categories'],
+        queryFn: fetchTaxonomyCategories,
+        staleTime: 10 * 60 * 1000,
+    });
+}
+
+/**
+ * Hook pour récupérer les niveaux d'études ordonnés
+ */
+export function useTaxonomyEducationLevels() {
+    return useQuery<TaxonomyEducationLevel[]>({
+        queryKey: ['taxonomy-education-levels'],
+        queryFn: fetchTaxonomyEducationLevels,
+        staleTime: 30 * 60 * 1000,
+    });
+}
+
+/**
+ * Hook pour récupérer le référentiel des compétences
+ */
+export function useTaxonomySkills(categoryId?: number) {
+    return useQuery<TaxonomySkill[]>({
+        queryKey: ['taxonomy-skills', categoryId ?? 'all'],
+        queryFn: () => fetchTaxonomySkills(categoryId),
+        staleTime: 10 * 60 * 1000,
+    });
+}
+
+/**
+ * Hook pour récupérer le profil candidat connecté (/api/profile/me/)
+ */
+export function useCandidateProfile(enabled = true) {
+    return useQuery<CandidateProfile>({
+        queryKey: ['candidate-profile'],
+        queryFn: fetchCandidateProfile,
+        enabled,
+        retry: false,
+    });
+}
+
+/**
+ * Mutation pour mettre à jour le profil candidat (PATCH /api/profile/me/)
+ */
+export function useUpdateCandidateProfile() {
+    const queryClient = useQueryClient();
+    return useMutation<CandidateProfile, Error, CandidateProfileUpdatePayload>({
+        mutationFn: updateCandidateProfile,
+        onSuccess: (updatedProfile) => {
+            queryClient.setQueryData(['candidate-profile'], updatedProfile);
+            queryClient.invalidateQueries({ queryKey: ['opportunities-feed'] });
+        },
+    });
+}
+
+/**
+ * Mutation pour téléverser un CV
+ */
+export function useUploadCandidateCV() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ file, title, isPrimary }: { file: File; title?: string; isPrimary?: boolean }) =>
+            uploadCandidateCV(file, title, isPrimary),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
+        },
+    });
+}
+
+/**
+ * Mutation pour définir un CV comme principal
+ */
+export function useSetPrimaryCandidateCV() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (cvId: number) => setPrimaryCandidateCV(cvId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
+        },
+    });
+}
+
+/**
+ * Mutation pour supprimer un CV
+ */
+export function useDeleteCandidateCV() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (cvId: number) => deleteCandidateCV(cvId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
+        },
+    });
+}
+
+/**
+ * Hook pour le feed personnalisé d'opportunités (Recommandées, Similaires, Catalogue)
+ */
+export function useOpportunitiesFeed() {
+    return useQuery<OpportunitiesFeedResponse>({
+        queryKey: ['opportunities-feed'],
+        queryFn: () => fetchOpportunitiesFeed(),
+        staleTime: 60 * 1000,
+    });
+}
+
+/**
+ * Hook pour le catalogue complet filtrable d'opportunités (GET /api/opportunities/)
+ */
+export function useOpportunitiesCatalog(filters: OpportunityCatalogFilters, enabled = true) {
+    return useQuery<PaginatedResponse<Opportunity>>({
+        queryKey: ['opportunities-catalog', filters],
+        queryFn: () => fetchOpportunitiesCatalog(filters),
+        enabled,
+        staleTime: 30 * 1000,
+    });
+}
+
 

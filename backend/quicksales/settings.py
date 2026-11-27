@@ -80,6 +80,9 @@ INSTALLED_APPS = [
     "api.pages",
     "api.sermons",
     "api.messages",
+    "api.taxonomy",
+    "api.profiles",
+    "api.opportunities",
 ]
 
 # ==========================

@@ -22,6 +22,8 @@ const Actualites = lazy(() => import("./pages/Actualites"));
 const ArticleDetail = lazy(() => import("./pages/ArticleDetail"));
 const Ressources = lazy(() => import("./pages/Ressources"));
 const Contact = lazy(() => import("./pages/Contact"));
+const CandidateProfile = lazy(() => import("./pages/CandidateProfile"));
+const Opportunities = lazy(() => import("./pages/Opportunities"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const AdminLogin = lazy(() => import("./pages/admin/Login"));
@@ -131,6 +133,8 @@ const AppContent = () => {
           <Route path="/a-propos/leadership" element={<Leadership />} />
           <Route path="/actualites" element={<Actualites />} />
           <Route path="/actualites/:id" element={<ArticleDetail />} />
+          <Route path="/opportunites" element={<Opportunities />} />
+          <Route path="/profil" element={<CandidateProfile />} />
           <Route path="/contact" element={<Contact />} />
 
           {/* Admin Routes */}

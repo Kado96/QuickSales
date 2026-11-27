@@ -87,10 +87,12 @@ const Footer = () => {
             </h4>
             <ul className="space-y-5">
               {[
-                { label: 'nav_home', h: '/' },
-                { label: 'nav_diocese', h: '/a-propos' },
-                { label: 'nav_news', h: '/actualites' },
-                { label: 'nav_contact', h: '/contact' }
+                { label: 'nav_home', fallback: 'Accueil', h: '/' },
+                { label: 'nav_opportunities', fallback: 'Opportunités', h: '/opportunites' },
+                { label: 'nav_profile', fallback: 'Mon Profil', h: '/profil' },
+                { label: 'nav_diocese', fallback: 'À Propos', h: '/a-propos' },
+                { label: 'nav_news', fallback: 'Actualités', h: '/actualites' },
+                { label: 'nav_contact', fallback: 'Contact', h: '/contact' }
               ].map((link, i) => (
                 <li key={i}>
                   <Link to={link.h} className="group flex items-center text-slate-400 hover:text-white transition-all duration-300">
@@ -98,7 +100,7 @@ const Footer = () => {
                       whileHover={{ x: 8 }}
                       className="text-[17px] font-bold tracking-tight group-hover:text-primary"
                     >
-                      {t(link.label)}
+                      {t(link.label, link.fallback)}
                     </motion.span>
                   </Link>
                 </li>
