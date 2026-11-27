@@ -543,4 +543,22 @@ export interface OpportunitiesFeedResponse {
     catalog: Opportunity[];
 }
 
+// ==============================================
+// Auto-Blog (Statistiques BurundiFoodPrice)
+// ==============================================
+
+export interface AutoBlogPost {
+    id: number;
+    title: string;
+    slug: string;
+    category: string;
+    summary: string;
+    content: string;
+    stats_url?: string | null;
+    collecte_date?: string | null;
+    collecte_count?: number | null;
+    created_at: string;
+}
+
+
 

@@ -60,3 +60,16 @@ class CommentAdmin(admin.ModelAdmin):
     def reject_comments(self, request, queryset):
         queryset.update(is_approved=False)
     reject_comments.short_description = "Rejeter les commentaires sélectionnés"
+
+
+from .auto_blog_models import AutoBlogPost
+
+
+@admin.register(AutoBlogPost)
+class AutoBlogPostAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'collecte_date', 'collecte_count', 'is_published', 'created_at')
+    list_filter = ('category', 'is_published', 'collecte_date')
+    search_fields = ('title', 'summary', 'content', 'slug')
+    prepopulated_fields = {'slug': ('title',)}
+    readonly_fields = ('created_at', 'updated_at')
+

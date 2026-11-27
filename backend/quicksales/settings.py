@@ -331,3 +331,9 @@ LOGGING = {
         },
     },
 }
+
+# ==========================
+# AUTO BLOG CONFIGURATION
+# ==========================
+AUTO_BLOG_KEY = os.environ.get("AUTO_BLOG_KEY", "default-dev-secret-key-bfp-2026")
+

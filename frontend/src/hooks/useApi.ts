@@ -25,6 +25,8 @@ import {
     deleteCandidateCV,
     fetchOpportunitiesFeed,
     fetchOpportunitiesCatalog,
+    getAutoBlogPosts,
+    getAutoBlogPostDetail,
     type OpportunityCatalogFilters,
 } from '@/lib/api';
 import type {
@@ -50,6 +52,7 @@ import type {
     OpportunitiesFeedResponse,
     Opportunity,
     PaginatedResponse,
+    AutoBlogPost,
 } from '@/lib/types';
 
 /** Images par défaut pour les actualités/témoignages (vide par défaut pour utiliser les placeholders dynamiques) */
@@ -401,5 +404,33 @@ export function useOpportunitiesCatalog(filters: OpportunityCatalogFilters, enab
         staleTime: 30 * 1000,
     });
 }
+
+// ==============================================
+// Hooks Auto-Blog (Statistiques BurundiFoodPrice)
+// ==============================================
+
+/**
+ * Hook pour récupérer la liste des articles d'auto-blog
+ */
+export function useAutoBlogPosts(category?: string) {
+    return useQuery<AutoBlogPost[]>({
+        queryKey: ['auto-blog-posts', category || 'all'],
+        queryFn: () => getAutoBlogPosts(category),
+        staleTime: 5 * 60 * 1000,
+    });
+}
+
+/**
+ * Hook pour récupérer le détail d'un article d'auto-blog
+ */
+export function useAutoBlogPost(slugOrId?: string | number) {
+    return useQuery<AutoBlogPost | null>({
+        queryKey: ['auto-blog-post', slugOrId],
+        queryFn: () => (slugOrId ? getAutoBlogPostDetail(slugOrId) : null),
+        enabled: Boolean(slugOrId),
+        staleTime: 5 * 60 * 1000,
+    });
+}
+
 
 

@@ -26,6 +26,7 @@ import type {
     ProfileCVItem,
     Opportunity,
     OpportunitiesFeedResponse,
+    AutoBlogPost,
 } from './types';
 
 import axios from 'axios';
@@ -403,6 +404,31 @@ export async function fetchOpportunitiesCatalog(
     }
     return data;
 }
+
+// ==============================================
+// Auto-Blog Posts (BurundiFoodPrice Stats)
+// ==============================================
+
+/**
+ * Récupère la liste des articles d'auto-blog
+ */
+export async function getAutoBlogPosts(category?: string): Promise<AutoBlogPost[]> {
+    const query = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
+    const data = await apiFetch<PaginatedResponse<AutoBlogPost> | AutoBlogPost[]>(`/api/auto-blog/${query}`);
+    if (!data) return [];
+    if (Array.isArray(data)) {
+        return data;
+    }
+    return data.results || [];
+}
+
+/**
+ * Récupère le détail d'un article d'auto-blog par ID ou slug
+ */
+export async function getAutoBlogPostDetail(slugOrId: string | number): Promise<AutoBlogPost | null> {
+    return apiFetch<AutoBlogPost>(`/api/auto-blog/${slugOrId}/`);
+}
+
 
 
 

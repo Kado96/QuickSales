@@ -99,6 +99,7 @@ urlpatterns = [
     path('api/accounts/', include("api.accounts.urls")),
     path('api/sermons/', include("api.sermons.urls")),
     path('api/announcements/', include('api.announcements.urls')),
+    path('api/auto-blog/', include('api.announcements.auto_blog_urls')),
     path('api/settings/', include("api.settings.urls")),
     path('api/parishes/', include('api.parishes.urls')),
     path('api/ministries/', include('api.ministries.urls')),

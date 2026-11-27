@@ -20,6 +20,8 @@ const Paroisses = lazy(() => import("./pages/Paroisses"));
 const Ministeres = lazy(() => import("./pages/Ministeres"));
 const Actualites = lazy(() => import("./pages/Actualites"));
 const ArticleDetail = lazy(() => import("./pages/ArticleDetail"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPostDetail = lazy(() => import("./pages/BlogPostDetail"));
 const Ressources = lazy(() => import("./pages/Ressources"));
 const Contact = lazy(() => import("./pages/Contact"));
 const CandidateProfile = lazy(() => import("./pages/CandidateProfile"));
@@ -133,6 +135,8 @@ const AppContent = () => {
           <Route path="/a-propos/leadership" element={<Leadership />} />
           <Route path="/actualites" element={<Actualites />} />
           <Route path="/actualites/:id" element={<ArticleDetail />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPostDetail />} />
           <Route path="/opportunites" element={<Opportunities />} />
           <Route path="/profil" element={<CandidateProfile />} />
           <Route path="/contact" element={<Contact />} />

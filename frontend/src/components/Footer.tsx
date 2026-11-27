@@ -90,6 +90,7 @@ const Footer = () => {
                 { label: 'nav_home', fallback: 'Accueil', h: '/' },
                 { label: 'nav_opportunities', fallback: 'Opportunités', h: '/opportunites' },
                 { label: 'nav_profile', fallback: 'Mon Profil', h: '/profil' },
+                { label: 'nav_blog', fallback: 'Blog & Stats', h: '/blog' },
                 { label: 'nav_diocese', fallback: 'À Propos', h: '/a-propos' },
                 { label: 'nav_news', fallback: 'Actualités', h: '/actualites' },
                 { label: 'nav_contact', fallback: 'Contact', h: '/contact' }

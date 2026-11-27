@@ -111,3 +111,8 @@ class Comment(models.Model):
     def __str__(self):
         prefix = "RE: " if self.parent else ""
         return f"{prefix}{self.author_name} - {self.announcement.title_fr[:20] if self.announcement.title_fr else '...'}"
+
+
+# Import du modèle AutoBlogPost pour qu'il soit détecté par Django et ses migrations
+from .auto_blog_models import AutoBlogPost
+
