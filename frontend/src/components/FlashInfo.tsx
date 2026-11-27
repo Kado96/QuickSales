@@ -12,7 +12,7 @@ const FlashInfo = () => {
     const lang = (i18n.language || "fr").split('-')[0].toLowerCase();
 
     const message = settings?.info_message_text || settings?.[`info_message_text_${lang}`];
-    const badgeLabel = settings?.info_badge_text || settings?.[`info_badge_text_${lang}`] || "INFO SHALOM";
+    const badgeLabel = settings?.info_badge_text || settings?.[`info_badge_text_${lang}`] || "INFO QS";
     const isActive = settings?.info_message_active;
     const link = settings?.info_message_link;
 
@@ -28,13 +28,13 @@ const FlashInfo = () => {
                 className="fixed bottom-0 left-0 right-0 z-[100] h-14 bg-slate-950/80 backdrop-blur-xl border-t border-white/10 shadow-[0_-15px_50px_-15px_rgba(0,0,0,0.6)] flex items-center overflow-hidden px-4 md:px-8"
             >
                 {/* Glow Effect Background */}
-                <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/5 via-transparent to-teal-600/5 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-600/5 via-transparent to-amber-600/5 pointer-events-none" />
 
                 <div className="flex items-center w-full max-w-7xl mx-auto gap-4 md:gap-8 relative z-10">
                     {/* Premium Badge */}
                     <div className="relative group">
-                        <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200 animate-pulse" />
-                        <div className="relative flex items-center gap-2.5 bg-gradient-to-br from-emerald-600 to-teal-700 px-4 py-2 rounded-lg shadow-xl whitespace-nowrap">
+                        <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-amber-500 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200 animate-pulse" />
+                        <div className="relative flex items-center gap-2.5 bg-gradient-to-br from-orange-500 to-amber-600 px-4 py-2 rounded-lg shadow-xl whitespace-nowrap">
                             <div className="relative">
                                 <BellRing className="h-3.5 w-3.5 text-white animate-ring" />
                                 <span className="absolute -top-1 -right-1 flex h-2 w-2">
@@ -64,11 +64,11 @@ const FlashInfo = () => {
                         >
                             <span className="text-sm md:text-base font-medium text-slate-100 tracking-wide flex items-center gap-4">
                                 {message}
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/50" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500/50" />
                             </span>
                             <span className="text-sm md:text-base font-medium text-slate-100 tracking-wide flex items-center gap-4">
                                 {message}
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/50" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500/50" />
                             </span>
                         </motion.div>
                     </div>
@@ -97,7 +97,7 @@ const FlashInfo = () => {
                 </div>
 
                 {/* Bottom Highlight Line */}
-                <div className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent w-full opacity-50" />
+                <div className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent w-full opacity-50" />
             </motion.div>
         </AnimatePresence>
     );

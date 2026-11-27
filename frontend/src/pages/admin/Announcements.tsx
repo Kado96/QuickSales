@@ -294,8 +294,8 @@ const AdminAnnouncements = () => {
                                             disabled={saveMutation.isPending} 
                                             className="w-full bg-orange-500 hover:bg-orange-600 h-14 rounded-[1.25rem] text-white font-bold text-lg shadow-xl shadow-orange-500/30 transition-all active:scale-[0.98]"
                                         >
-                                            {saveMutation.isPending ? <Loader2 className="h-6 w-6 animate-spin" /> : <CheckCircle className="h-6 w-6 mr-3" />}
-                                            {editingItem ? t('admin_update_article', "Mettre à jour l'article") : t('admin_publish_article', "Publier l'article maintenant")}
+                                            <span>{saveMutation.isPending ? <Loader2 className="h-6 w-6 animate-spin" /> : <CheckCircle className="h-6 w-6 mr-3" />}</span>
+                                            <span>{editingItem ? t('admin_update_article', "Mettre à jour l'article") : t('admin_publish_article', "Publier l'article maintenant")}</span>
                                         </Button>
                                     </div>
                                 </form>

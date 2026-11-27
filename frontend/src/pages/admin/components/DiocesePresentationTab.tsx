@@ -360,8 +360,8 @@ const DiocesePresentationTab = () => {
                     disabled={updateMutation.isPending}
                     className="bg-violet-600 hover:bg-violet-700 text-white gap-2 h-12 px-8 rounded-xl shadow-lg shadow-violet-200 transition-all active:scale-95 text-lg font-bold"
                 >
-                    {updateMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
-                    {t('admin_save_presentation', "Enregistrer la présentation")}
+                    <span>{updateMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}</span>
+                    <span>{t('admin_save_presentation', "Enregistrer la présentation")}</span>
                 </Button>
             </div>
         </form>

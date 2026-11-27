@@ -1,22 +1,35 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FileText, Download, Image, Video, ExternalLink, Loader2, PlayCircle } from "lucide-react";
+import { FileText, Download, Image, Video, ExternalLink, Loader2, PlayCircle, BookOpen } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
 import MediaPlayer from "@/components/MediaPlayer";
-import { useSermons } from "@/hooks/useApi";
+import { useSermons, useSiteSettings } from "@/hooks/useApi";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
 const Ressources = () => {
   const { t, i18n } = useTranslation();
-  const { data: sermons, isLoading } = useSermons();
+  // Normaliser la langue (ex: 'fr-FR' devient 'fr') pour correspondre aux clés de l'admin
+  const lang = (i18n.language || "fr").split('-')[0].toLowerCase();
+
+  const { data: sermons, isLoading: loadingSermons } = useSermons();
+  const { data: settings } = useSiteSettings();
+
+  const isLoading = loadingSermons;
+
   const [activeMedia, setActiveMedia] = useState<{
     url: string;
     title: string;
     type: 'video' | 'audio' | 'youtube';
   } | null>(null);
+
+  // Données héro depuis la BDD — plus d'Unsplash hardcodé
+  const heroImage = settings?.resources_hero_image_display || null;
+  const heroTitle = settings?.[`resources_hero_title_${lang}`] || t('nav_resources', "Ressources");
+  const heroBadge = settings?.[`resources_hero_badge_${lang}`] || t('resources_hero_badge', "Enseignements & Documents");
+  const heroDesc = settings?.[`resources_hero_desc_${lang}`] || t('nav_resources_desc', "Découvrez nos enseignements, prédications et documents utiles mis à jour par le diocèse.");
 
   // Filtrage intelligent selon les types de l'admin
   const sermonList = (Array.isArray(sermons) ? sermons : (sermons?.results || []));
@@ -43,14 +56,20 @@ const Ressources = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      {/* --- HERO SECTION PREMIUM (IMAGE FIXE) --- */}
+      {/* --- HERO SECTION DYNAMIQUE (image depuis BDD via /api/settings/current/) --- */}
       <section className="relative h-[60vh] min-h-[450px] w-full overflow-hidden bg-slate-950">
         <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=1973&auto=format&fit=crop"
-            alt="Ressources Diocésaines"
-            className="w-full h-full object-cover"
-          />
+          {heroImage ? (
+            <img
+              src={heroImage}
+              alt={heroTitle}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 flex items-center justify-center">
+              <BookOpen className="h-32 w-32 text-white/5" />
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent" />
@@ -67,14 +86,14 @@ const Ressources = () => {
             <div className="flex items-center gap-3">
               <span className="text-white/60 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                 <FileText className="h-4 w-4" />
-                Makamba
+                {heroBadge}
               </span>
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-black text-white leading-[1.1] tracking-tight drop-shadow-xl max-w-3xl">
-              {t('nav_resources', "Ressources")}
+              {heroTitle}
             </h1>
             <p className="text-base md:text-lg text-white/80 font-light leading-relaxed max-w-2xl drop-shadow-md">
-              {t('nav_resources_desc', "Découvrez nos enseignements, prédications et documents utiles mis à jour par le diocèse.")}
+              {heroDesc}
             </p>
           </motion.div>
         </div>

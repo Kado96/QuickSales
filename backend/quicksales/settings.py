@@ -243,6 +243,8 @@ if not DEBUG:
         "http://quicksales.wuaze.com",
         "https://quicksales-ywr7.onrender.com",
         "http://quicksales-ywr7.onrender.com",
+        "https://quick-sales-mu.vercel.app",
+        "http://quick-sales-mu.vercel.app",
     ]
     # Domaines de confiance pour les requêtes CSRF
     CSRF_TRUSTED_ORIGINS = [
@@ -252,6 +254,12 @@ if not DEBUG:
         "http://quicksales.wuaze.com",
         "https://quicksales-ywr7.onrender.com",
         "http://quicksales-ywr7.onrender.com",
+        "https://quick-sales-mu.vercel.app",
+        "http://quick-sales-mu.vercel.app",
+    ]
+    # Autoriser les sous-domaines vercel.app
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        r"^https://.*\.vercel\.app$",
     ]
 else:
     # En développement, autoriser tout pour faciliter la connexion

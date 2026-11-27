@@ -200,8 +200,8 @@ const AdminTestimonials = () => {
                                     </div>
                                     <DialogFooter>
                                         <Button type="submit" disabled={saveMutation.isPending} className="w-full bg-amber-500 hover:bg-amber-600 h-12 rounded-xl text-white font-bold text-lg">
-                                            {saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle className="h-5 w-5 mr-2" />}
-                                            {editingItem ? t('admin_save_changes', "Mettre à jour") : t('admin_confirm_add', "Publier le témoignage")}
+                                            <span>{saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle className="h-5 w-5 mr-2" />}</span>
+                                            <span>{editingItem ? t('admin_save_changes', "Mettre à jour") : t('admin_confirm_add', "Publier le témoignage")}</span>
                                         </Button>
                                     </DialogFooter>
                                 </form>

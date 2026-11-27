@@ -57,24 +57,22 @@ retry_with_backoff() {
     return 1
 }
 
-# Lancer les migrations avec retry (problèmes de connectivité IPv6 possibles)
+# Lancer les migrations avec retry (sans crasher le conteneur si la DB distante n'est pas encore prête)
 echo "🔄 Running migrations (with retry on connection errors)..."
-retry_with_backoff python manage.py migrate --noinput || {
-    echo "❌ Migration failed after all retries!"
-    exit 1
-}
+if ! retry_with_backoff python manage.py migrate --noinput; then
+    echo "⚠️ Warning: Database migrations failed. Starting server in fallback mode."
+fi
 
 # Collecter les fichiers statiques
 echo "📁 Collecting static files..."
 python manage.py collectstatic --noinput || {
-    echo "❌ collectstatic failed!"
-    exit 1
+    echo "⚠️ collectstatic warning (continuing anyway)"
 }
 
 # Créer le superuser (optionnel, peut déjà exister)
 echo "👤 Creating superuser..."
 python manage.py create_superuser || {
-    echo "⚠️ Superuser creation failed (may already exist)"
+    echo "⚠️ Superuser creation skipped or already exists"
 }
 
 # Démarrer le serveur (gunicorn)

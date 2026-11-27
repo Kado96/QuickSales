@@ -353,8 +353,8 @@ const AdminDiocese = () => {
                                             disabled={saveMutation.isPending} 
                                             className="w-full bg-violet-600 hover:bg-violet-700 h-12 rounded-xl text-white font-bold text-lg"
                                         >
-                                            {saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}
-                                            {editingItem ? t('admin_save_changes', "Enregistrer les modifications") : t('admin_confirm_add', "Confirmer l'ajout")}
+                                            <span>{saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}</span>
+                                            <span>{editingItem ? t('admin_save_changes', "Enregistrer les modifications") : t('admin_confirm_add', "Confirmer l'ajout")}</span>
                                         </Button>
                                     </DialogFooter>
                                 </form>

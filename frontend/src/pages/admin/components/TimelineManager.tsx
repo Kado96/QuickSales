@@ -224,8 +224,8 @@ const TimelineManager = ({ activeLang }: { activeLang: string }) => {
                                     disabled={saveMutation.isPending} 
                                     className="w-full bg-violet-600 hover:bg-violet-700 h-12 rounded-xl text-white font-bold text-lg"
                                 >
-                                    {saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}
-                                    {editingItem ? t('admin_save_changes', "Enregistrer") : t('admin_confirm_add', "Ajouter")}
+                                    <span>{saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}</span>
+                                    <span>{editingItem ? t('admin_save_changes', "Enregistrer") : t('admin_confirm_add', "Ajouter")}</span>
                                 </Button>
                             </DialogFooter>
                         </form>

@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
-from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.conf import settings as django_settings
 from django.core.files.storage import default_storage
 
@@ -14,7 +14,7 @@ class MediaManagerView(APIView):
     API pour lister, uploader et supprimer les fichiers médias du projet (local ou S3 Supabase)
     """
     permission_classes = [IsAuthenticated]
-    parser_classes = [MultiPartParser, FormParser]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def _get_storage_info(self):
         """Détermine le type de stockage actif"""

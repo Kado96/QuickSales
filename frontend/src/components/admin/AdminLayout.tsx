@@ -167,7 +167,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
                             )}
                         </div>
                         <span className="font-heading font-bold text-white text-lg tracking-tight leading-tight">
-                            {siteSettings?.site_name || "Anglicane Makamba"}
+                            {siteSettings?.site_name || "QuickSales"}
                         </span>
                     </div>
 

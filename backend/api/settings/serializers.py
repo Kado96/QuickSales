@@ -20,7 +20,8 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
     vision_image_display = serializers.SerializerMethodField()
     mission_image_display = serializers.SerializerMethodField()
     values_image_display = serializers.SerializerMethodField()
-    
+    resources_hero_image_display = serializers.SerializerMethodField()
+
     # Dynamic localized fields
     hero_title = serializers.SerializerMethodField()
     hero_subtitle = serializers.SerializerMethodField()
@@ -156,6 +157,10 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             'vision_image', 'vision_image_display',
             'mission_image', 'mission_image_display',
             'values_image', 'values_image_display',
+            'resources_hero_image', 'resources_hero_image_display',
+            'resources_hero_title_fr', 'resources_hero_title_en',
+            'resources_hero_badge_fr', 'resources_hero_badge_en',
+            'resources_hero_desc_fr', 'resources_hero_desc_en',
             'bishop_name',
             'organization_title', 'organization_subtitle', 'organization_text',
             'history_title', 'history_text', 'bishop_title', 'bishop_message',
@@ -432,7 +437,7 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             try:
                 minimal_data = {
                     'id': getattr(instance, 'id', 1),
-                    'site_name': getattr(instance, 'site_name', 'Diocese Makamba'),
+                    'site_name': getattr(instance, 'site_name', 'QuickSales'),
                     'description': getattr(instance, 'description', ''),
                     'logo': None,
                     'logo_url': getattr(instance, 'logo_url', '') or None,
@@ -462,8 +467,8 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
                 # Dernier recours : retourner un dictionnaire très basique
                 return {
                     'id': 1,
-                    'site_name': 'Diocese Makamba',
-                    'description': 'Site officiel du Diocese Makamba Connect',
+                    'site_name': 'QuickSales',
+                    'description': 'Site officiel de QuickSales',
                     'error': 'serialization_error',
                     'message': f'Erreur de sérialisation: {str(e)}'
                 }
@@ -529,3 +534,4 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
     def get_vision_image_display(self, obj): return self._get_image_url(obj, 'vision_image')
     def get_mission_image_display(self, obj): return self._get_image_url(obj, 'mission_image')
     def get_values_image_display(self, obj): return self._get_image_url(obj, 'values_image')
+    def get_resources_hero_image_display(self, obj): return self._get_image_url(obj, 'resources_hero_image')

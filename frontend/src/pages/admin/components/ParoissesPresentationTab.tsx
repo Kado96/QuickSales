@@ -107,8 +107,8 @@ const ParoissesPresentationTab = () => {
                         disabled={saveMutation.isPending}
                         className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-14 rounded-2xl font-bold text-lg shadow-lg shadow-emerald-200 transition-all active:scale-95"
                     >
-                        {saveMutation.isPending ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <Save className="h-6 w-6 mr-2" />}
-                        {t('admin_save_all', "Enregistrer les modifications")}
+                        <span>{saveMutation.isPending ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <Save className="h-6 w-6 mr-2" />}</span>
+                        <span>{t('admin_save_all', "Enregistrer les modifications")}</span>
                     </Button>
                 </div>
 

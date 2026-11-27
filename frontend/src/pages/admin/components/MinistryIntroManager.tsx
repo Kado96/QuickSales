@@ -135,8 +135,8 @@ const MinistryIntroManager = ({ activeLang }: { activeLang: string }) => {
                                 disabled={updateMutation.isPending}
                                 className="bg-blue-600 hover:bg-blue-700 text-white gap-2 rounded-xl h-12 px-8 shadow-lg shadow-blue-200/50 transition-all active:scale-95"
                             >
-                                {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                                {t('admin_save_intro', 'Mettre à jour l\'en-tête')}
+                                <span>{updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}</span>
+                                <span>{t('admin_save_intro', 'Mettre à jour l\'en-tête')}</span>
                             </Button>
                         </div>
                     </div>

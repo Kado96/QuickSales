@@ -225,12 +225,14 @@ const AdminHomepage = () => {
                         disabled={updateMutation.isPending}
                         className="bg-primary hover:bg-primary/90 text-white gap-2 h-12 px-8 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
                     >
-                        {updateMutation.isPending ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                        ) : (
-                            <Save className="h-5 w-5" />
-                        )}
-                        {t('admin_save_changes', "Enregistrer les modifications")}
+                        <span>
+                            {updateMutation.isPending ? (
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                                <Save className="h-5 w-5" />
+                            )}
+                        </span>
+                        <span>{t('admin_save_changes', "Enregistrer les modifications")}</span>
                     </Button>
                 </div>
 
@@ -658,12 +660,14 @@ const AdminHomepage = () => {
                         disabled={updateMutation.isPending}
                         className="bg-primary hover:bg-primary/90 text-white gap-2 h-14 px-10 rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 text-lg font-bold"
                     >
-                        {updateMutation.isPending ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                        ) : (
-                            <Save className="h-5 w-5" />
-                        )}
-                        {t('admin_save_all', "Enregistrer toutes les modifications")}
+                        <span>
+                            {updateMutation.isPending ? (
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                                <Save className="h-5 w-5" />
+                            )}
+                        </span>
+                        <span>{t('admin_save_all', "Enregistrer toutes les modifications")}</span>
                     </Button>
                 </div>
             </form>

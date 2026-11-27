@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import heroImage from "@/assets/hero-diocese.jpg";
 import { useSiteSettings } from "@/hooks/useApi";
 import { useTranslation } from "react-i18next";
 
@@ -21,6 +20,7 @@ const HeroSection = () => {
   const btn1Link = settings?.[`hero_btn1_link_${lang}`] || "/diocese";
   const btn2Link = settings?.[`hero_btn2_link_${lang}`] || "/actualites";
 
+  const heroImageUrl = settings?.hero_image_display;
 
   // Helper to render title with accent color on "Makamba"
   const renderTitle = (text: string) => {
@@ -39,14 +39,18 @@ const HeroSection = () => {
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden">
-      {/* Background image */}
+      {/* Background image ou gradient neutre depuis la BDD */}
       <div className="absolute inset-0">
-        <img
-          src={settings?.hero_image_display || heroImage}
-          alt="Communauté du Diocèse de Makamba"
-          className="w-full h-full object-cover scale-105"
-          loading="eager"
-        />
+        {heroImageUrl ? (
+          <img
+            src={heroImageUrl}
+            alt="Communauté du Diocèse de Makamba"
+            className="w-full h-full object-cover scale-105"
+            loading="eager"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800" />
+        )}
         <div className="absolute inset-0 bg-secondary/80 backdrop-blur-[2px]" />
       </div>
 

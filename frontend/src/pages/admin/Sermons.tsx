@@ -240,8 +240,8 @@ const AdminSermons = () => {
                                         </div>
                                     </div>
                                     <Button type="submit" disabled={saveMutation.isPending} className="col-span-2 mt-2 bg-primary hover:bg-primary/90 h-12 rounded-xl text-white font-bold">
-                                        {saveMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                                        {editingItem ? t('admin_save', "Enregistrer") : t('admin_confirm_publish', "Publier")}
+                                        <span>{saveMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}</span>
+                                        <span>{editingItem ? t('admin_save', "Enregistrer") : t('admin_confirm_publish', "Publier")}</span>
                                     </Button>
                                 </form>
                             </DialogContent>

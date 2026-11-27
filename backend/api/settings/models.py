@@ -6,20 +6,22 @@ class SiteSettings(models.Model):
     """Paramètres du site (singleton - une seule instance)"""
     
     # Informations générales
-    site_name = models.CharField(max_length=200, default="Diocese Makamba")
-    description = models.TextField(blank=True, default="Site officiel du Diocese Makamba Connect")
+    site_name = models.CharField(max_length=200, default="QuickSales")
+    description = models.TextField(blank=True, default="Site officiel de QuickSales")
     
     # Message d'information (Bandeau type France 24)
     info_message_text_fr = models.TextField(blank=True, default="", help_text="Texte du message d'information (FR)")
     info_message_text_en = models.TextField(blank=True, default="", help_text="Texte du message d'information (EN)")
-    info_badge_text_fr = models.CharField(max_length=50, blank=True, default="INFO SHALOM", help_text="Texte du badge (FR)")
-    info_badge_text_en = models.CharField(max_length=50, blank=True, default="INFO SHALOM", help_text="Texte du badge (EN)")
+    info_badge_text_fr = models.CharField(max_length=50, blank=True, default="INFO QS", help_text="Texte du badge (FR)")
+    info_badge_text_en = models.CharField(max_length=50, blank=True, default="INFO QS", help_text="Texte du badge (EN)")
     info_message_link = models.CharField(max_length=255, blank=True, default="", help_text="Lien optionnel pour le message d'info")
     info_message_active = models.BooleanField(default=False, help_text="Activer/Désactiver le bandeau d'information")
     
     DEFAULT_LANGUAGE_CHOICES = [
         ('fr', 'Français'),
         ('en', 'English'),
+        ('rn', 'Kirundi'),
+        ('sw', 'Swahili'),
     ]
     default_language = models.CharField(
         max_length=2, 
@@ -395,9 +397,28 @@ class SiteSettings(models.Model):
     mission_image = models.ImageField(upload_to='settings/', blank=True, null=True)
     values_image = models.ImageField(upload_to='settings/', blank=True, null=True)
 
+    # Image héro page Ressources
+    resources_hero_image = models.ImageField(
+        upload_to='settings/', blank=True, null=True,
+        help_text="Image de fond de la page Ressources (Prédications & Documents)"
+    )
+    # Textes page Ressources (multilingue)
+    resources_hero_title_fr = models.CharField(max_length=255, blank=True, default="Ressources")
+    resources_hero_title_en = models.CharField(max_length=255, blank=True, default="Resources")
+    resources_hero_badge_fr = models.CharField(max_length=150, blank=True, default="Enseignements & Documents")
+    resources_hero_badge_en = models.CharField(max_length=150, blank=True, default="Teachings & Documents")
+    resources_hero_desc_fr = models.TextField(
+        blank=True,
+        default="Découvrez nos enseignements, prédications et documents utiles mis à jour par le diocèse."
+    )
+    resources_hero_desc_en = models.TextField(
+        blank=True,
+        default="Explore our teachings, sermons and useful documents updated by the diocese."
+    )
+
     # Footer brand
-    footer_brand_name = models.CharField(max_length=200, blank=True, default="Diocèse de Makamba")
-    footer_brand_subtitle = models.CharField(max_length=300, blank=True, default="Église Anglicane du Burundi. Servir Dieu et notre prochain au cœur de Makamba.")
+    footer_brand_name = models.CharField(max_length=200, blank=True, default="QuickSales")
+    footer_brand_subtitle = models.CharField(max_length=300, blank=True, default="Votre partenaire Data, Marketing & Distribution au Burundi.")
 
     # Personnalisation Header (multilingue)
     # Français

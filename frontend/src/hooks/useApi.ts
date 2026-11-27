@@ -1,8 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import storyEducation from '@/assets/story-education.jpg';
-import storyWomen from '@/assets/story-women.jpg';
-import storyYouth from '@/assets/story-youth.jpg';
 import {
     fetchAnnouncements,
     fetchTestimonials,
@@ -34,15 +31,10 @@ import type {
     TeamMember,
     DiocesePresentation,
     ParoissesPresentation,
-    PaginatedResponse,
 } from '@/lib/types';
 
-/** Images par défaut pour les actualités/témoignages */
-export const FALLBACK_IMAGES = [
-    storyEducation,
-    storyWomen,
-    storyYouth,
-];
+/** Images par défaut pour les actualités/témoignages (vide par défaut pour utiliser les placeholders dynamiques) */
+export const FALLBACK_IMAGES: string[] = [];
 
 /**
  * Hook pour les actualités

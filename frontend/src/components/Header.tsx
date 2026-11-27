@@ -93,7 +93,7 @@ const Header = () => {
           <div className="flex flex-col">
             <span className={`font-heading text-xl md:text-2xl font-black tracking-tight leading-none transition-colors duration-300 ${scrolled ? "text-slate-900" : "text-white"
               }`}>
-              {siteSettings?.site_name || "Diocese Makamba"}
+              {siteSettings?.site_name || "QuickSales"}
             </span>
             {siteSettings?.[`header_slogan_${lang}`] && (
               <span className={`text-[10px] font-bold uppercase tracking-[0.2em] mt-1.5 transition-opacity duration-500 ${scrolled ? "text-slate-500" : "text-white/60"}`}>

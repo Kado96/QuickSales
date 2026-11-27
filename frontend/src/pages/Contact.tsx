@@ -150,7 +150,7 @@ const Contact = () => {
                       <div>
                         <h3 className="font-body font-semibold text-foreground text-sm mb-1">{t("contact_info_address")}</h3>
                         <p className="font-body text-muted-foreground text-sm">
-                          {settings?.address || "Bureau diocésain, Centre-ville, Makamba, Burundi"}
+                          {settings?.contact_address || settings?.address || "Siège QuickSales, Bujumbura, Burundi"}
                         </p>
                       </div>
                     </div>
@@ -162,7 +162,7 @@ const Contact = () => {
                       <div>
                         <h3 className="font-body font-semibold text-foreground text-sm mb-1">{t("contact_info_phone")}</h3>
                         <p className="font-body text-muted-foreground text-sm">
-                          {settings?.contact_phone || "+257 XX XX XX XX"}
+                          {settings?.contact_phone || "+257 22 23 45 67"}
                         </p>
                       </div>
                     </div>
@@ -174,7 +174,7 @@ const Contact = () => {
                       <div>
                         <h3 className="font-body font-semibold text-foreground text-sm mb-1">{t("contact_info_email")}</h3>
                         <p className="font-body text-muted-foreground text-sm">
-                          {settings?.contact_email || "contact@diocese-makamba.org"}
+                          {settings?.contact_email || "info@quicksales.bi"}
                         </p>
                       </div>
                     </div>

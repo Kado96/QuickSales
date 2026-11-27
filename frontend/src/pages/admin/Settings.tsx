@@ -140,7 +140,13 @@ const AdminSettings = () => {
                         disabled={updateMutation.isPending}
                         className="bg-primary hover:bg-primary/90 text-white gap-2 h-12 px-8 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
                     >
-                        {updateMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
+                        <span className="flex items-center justify-center">
+                            {updateMutation.isPending ? (
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                                <Save className="h-5 w-5" />
+                            )}
+                        </span>
                         {t('admin_save_changes', "Enregistrer")}
                     </Button>
                 </div>

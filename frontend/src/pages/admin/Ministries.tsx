@@ -202,8 +202,8 @@ const AdminMinistries = () => {
                                     <div className="p-8 bg-slate-50 border-t border-slate-100">
                                         <DialogFooter>
                                             <Button type="submit" disabled={saveMutation.isPending} className="w-full bg-blue-600 hover:bg-blue-700 h-14 rounded-2xl text-white font-bold text-lg shadow-xl shadow-blue-200">
-                                                {saveMutation.isPending ? <Loader2 className="animate-spin h-5 w-5" /> : <Save className="h-5 w-5 mr-3" />}
-                                                {editingItem ? "Enregistrer les modifications" : "Créer le ministère"}
+                                                <span>{saveMutation.isPending ? <Loader2 className="animate-spin h-5 w-5" /> : <Save className="h-5 w-5 mr-3" />}</span>
+                                                <span>{editingItem ? "Enregistrer les modifications" : "Créer le ministère"}</span>
                                             </Button>
                                         </DialogFooter>
                                     </div>

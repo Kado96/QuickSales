@@ -1,6 +1,6 @@
 # ⛪ Makamba Diocese Connect
 
-Application complète pour la gestion et la communication du **Diocèse de Makamba (Burundi)**, comprenant un backend Django performant et un frontend React moderne et multilingue.
+Application complète pour la gestion et la communication du **Quick Sales**, comprenant un backend Django performant et un frontend React moderne et multilingue.
 
 ## 🚀 Structure du Projet
 

@@ -50,7 +50,8 @@ const Ministeres = () => {
   const heroTitle = pageData?.[`hero_title_${lang}`] || t('ministries_hero_title', 'Nos Ministères');
   const heroDesc = pageData?.[`hero_description_${lang}`] || t('ministries_hero_desc', 'Découvrez comment nous servons Dieu et notre communauté à travers nos différents départements.');
   const heroBadge = pageData?.[`hero_badge_${lang}`] || t('ministries_badge', 'Engagement & Service');
-  const heroImgUrl = pageData?.hero_image_display || "https://images.unsplash.com/photo-1544427928-c49cd049cc6d?auto=format&fit=crop&q=80";
+  // Image héro 100% depuis la BDD — pas de fallback Unsplash en dur
+  const heroImgUrl = pageData?.hero_image_display || null;
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] font-body selection:bg-primary/10">
@@ -59,7 +60,11 @@ const Ministeres = () => {
       {/* --- HERO SECTION PREMIUM --- */}
       <section className="relative h-[85vh] min-h-[600px] flex items-end justify-center overflow-hidden pb-40 md:pb-56">
         <div className="absolute inset-0 z-0">
-          <img src={heroImgUrl} alt="Hero" className="w-full h-full object-cover scale-105" />
+          {heroImgUrl ? (
+            <img src={heroImgUrl} alt="Hero" className="w-full h-full object-cover scale-105" />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-b from-slate-900/80 via-slate-900/40 to-[#FDFDFD]" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent" />
         </div>

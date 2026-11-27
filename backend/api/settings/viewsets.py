@@ -41,14 +41,14 @@ class SiteSettingsCurrentView(APIView):
                 try:
                     settings = SiteSettings.objects.create(
                         pk=1,
-                        site_name='Diocese Makamba',
-                        description='Site officiel du Diocese Makamba Connect',
-                        contact_email='info@makamba-diocese.org',
+                        site_name='QuickSales',
+                        description='Site officiel de QuickSales',
+                        contact_email='info@quicksales.bi',
                         contact_phone='+257 22 23 45 67',
-                        contact_address='Makamba, Burundi',
-                        hero_title_fr='Diocèse de Makamba',
-                        hero_subtitle_fr='Servir Dieu et notre prochain au cœur de Makamba.',
-                        about_content_fr='Bienvenue sur le site du Diocese Makamba, une communauté dédiée à la croissance spirituelle.',
+                        contact_address='Bujumbura, Burundi',
+                        hero_title_fr='QuickSales',
+                        hero_subtitle_fr='Votre partenaire Data, Marketing & Distribution au Burundi.',
+                        about_content_fr='Bienvenue sur QuickSales, votre partenaire de confiance pour la croissance de votre activité au Burundi.',
                         contact_content_fr='Contactez-nous pour toute question ou demande.',
                     )
                     logger.info(f"Instance SiteSettings créée (ID: {settings.id})")
@@ -162,14 +162,14 @@ class SiteSettingsViewSet(viewsets.ModelViewSet):
             except SiteSettings.DoesNotExist:
                 settings = SiteSettings.objects.create(
                     pk=1,
-                    site_name='Diocese Makamba',
-                    description='Site officiel du Diocese Makamba Connect',
-                    contact_email='info@makamba-diocese.org',
+                    site_name='QuickSales',
+                    description='Site officiel de QuickSales',
+                    contact_email='info@quicksales.bi',
                     contact_phone='+257 22 23 45 67',
-                    contact_address='Makamba, Burundi',
-                    hero_title_fr='Diocèse de Makamba',
-                    hero_subtitle_fr='Servir Dieu et notre prochain au cœur de Makamba.',
-                    about_content_fr='Bienvenue sur le site du Diocese Makamba, une communauté dédiée à la croissance spirituelle.',
+                    contact_address='Bujumbura, Burundi',
+                    hero_title_fr='QuickSales',
+                    hero_subtitle_fr='Votre partenaire Data, Marketing & Distribution au Burundi.',
+                    about_content_fr='Bienvenue sur QuickSales, votre partenaire de confiance pour la croissance de votre activité au Burundi.',
                     contact_content_fr='Contactez-nous pour toute question ou demande.',
                 )
             
@@ -220,14 +220,14 @@ class SiteSettingsViewSet(viewsets.ModelViewSet):
                 settings, created = SiteSettings.objects.get_or_create(
                     pk=1,
                     defaults={
-                        'site_name': 'Diocese Makamba',
-                        'description': 'Site officiel du Diocese Makamba Connect',
-                        'contact_email': 'info@makamba-diocese.org',
+                        'site_name': 'QuickSales',
+                        'description': 'Site officiel de QuickSales',
+                        'contact_email': 'info@quicksales.bi',
                         'contact_phone': '+257 22 23 45 67',
-                        'contact_address': 'Makamba, Burundi',
-                        'hero_title_fr': 'Diocèse de Makamba',
-                        'hero_subtitle_fr': 'Servir Dieu et notre prochain au cœur de Makamba.',
-                        'about_content_fr': 'Bienvenue sur le site du Diocese Makamba, une communauté dédiée à la croissance spirituelle.',
+                        'contact_address': 'Bujumbura, Burundi',
+                        'hero_title_fr': 'QuickSales',
+                        'hero_subtitle_fr': 'Votre partenaire Data, Marketing & Distribution au Burundi.',
+                        'about_content_fr': 'Bienvenue sur QuickSales, votre partenaire de confiance pour la croissance de votre activité au Burundi.',
                         'contact_content_fr': 'Contactez-nous pour toute question ou demande.',
                     }
                 )
@@ -261,7 +261,7 @@ class SiteSettingsViewSet(viewsets.ModelViewSet):
             'team_image_display', 'quote_author_image_display', 'vision_bg_image_display',
             'engage_bg_image_display', 'stories_bg_image_display', 'parishes_bg_image_display',
             'history_image_display', 'bishop_photo_display', 'vision_image_display',
-            'mission_image_display', 'values_image_display',
+            'mission_image_display', 'values_image_display', 'resources_hero_image_display',
             # Champs localisés calculés (aliases sans suffixe _fr/_en)
             'hero_title', 'hero_subtitle', 'hero_badge', 'hero_btn1_text', 'hero_btn1_link',
             'hero_btn2_text', 'hero_btn2_link', 'about_title', 'about_title_accent',
@@ -289,29 +289,44 @@ class SiteSettingsViewSet(viewsets.ModelViewSet):
             'save_settings',
         }
         
-        # Construire un dict mutable SANS deepcopy (qui plante avec les fichiers uploadés)
+        IMAGE_FIELDS = {
+            'logo', 'hero_image', 'about_image', 'team_image', 'quote_author_image',
+            'vision_bg_image', 'engage_bg_image', 'stories_bg_image', 'parishes_bg_image',
+            'history_image', 'bishop_photo', 'vision_image', 'mission_image',
+            'values_image', 'resources_hero_image'
+        }
+
+        # Construire un dict mutable SANS deepcopy
         mutable_data = {}
         for key in request.data:
             if key in READ_ONLY_FIELDS:
                 continue  # Ignorer les champs en lecture seule
-            # Pour les fichiers, prendre directement l'objet fichier
+
+            # Si c'est un champ d'image, ne le traiter que si un fichier est réellement joint
+            if key in IMAGE_FIELDS:
+                if key in request.FILES:
+                    mutable_data[key] = request.FILES[key]
+                # Sinon ignorer la chaîne texte envoyée pour éviter l'erreur 400 Bad Request
+                continue
+
             if key in request.FILES:
                 mutable_data[key] = request.FILES[key]
             else:
                 mutable_data[key] = request.data[key]
         
-        # Gérer la suppression explicite du logo
-        if mutable_data.get('clear_logo') == 'true' or mutable_data.get('clear_logo') is True:
-            settings.logo = None
-            settings.save()
-            # Retrait du champ pour éviter que le serializer n'essaie de le traiter
-            mutable_data.pop('logo', None)
-        
-        # Nettoyer le champ clear_logo (non géré par le sérialiseur)
-        mutable_data.pop('clear_logo', None)
+        # Gérer la suppression explicite du logo / images
+        for img_field in list(IMAGE_FIELDS):
+            clear_key = f"clear_{img_field}"
+            if request.data.get(clear_key) in ['true', True]:
+                setattr(settings, img_field, None)
+                settings.save()
+                mutable_data.pop(img_field, None)
+            mutable_data.pop(clear_key, None)
                 
-        serializer = self.get_serializer(settings, data=mutable_data, partial=kwargs.get('partial', False), context={'request': request})
-        serializer.is_valid(raise_exception=True)
+        serializer = self.get_serializer(settings, data=mutable_data, partial=True, context={'request': request})
+        if not serializer.is_valid():
+            logger.error(f"Erreurs de validation SiteSettings update (HTTP 400): {serializer.errors}")
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         serializer.save()
         return Response(serializer.data)
     
@@ -334,14 +349,14 @@ class SiteSettingsViewSet(viewsets.ModelViewSet):
                 # Si get_settings() retourne None, créer l'instance
                 settings = SiteSettings.objects.create(
                     pk=1,
-                    site_name='Diocese Makamba',
-                    description='Site officiel du Diocese Makamba Connect',
-                    contact_email='info@makamba-diocese.org',
+                    site_name='QuickSales',
+                    description='Site officiel de QuickSales',
+                    contact_email='info@quicksales.bi',
                     contact_phone='+257 22 23 45 67',
-                    contact_address='Makamba, Burundi',
-                    hero_title_fr='Diocèse de Makamba',
-                    hero_subtitle_fr='Servir Dieu et notre prochain au cœur de Makamba.',
-                    about_content_fr='Bienvenue sur le site du Diocese Makamba, une communauté dédiée à la croissance spirituelle.',
+                    contact_address='Bujumbura, Burundi',
+                    hero_title_fr='QuickSales',
+                    hero_subtitle_fr='Votre partenaire Data, Marketing & Distribution au Burundi.',
+                    about_content_fr='Bienvenue sur QuickSales, votre partenaire de confiance pour la croissance de votre activité au Burundi.',
                     contact_content_fr='Contactez-nous pour toute question ou demande.',
                 )
             
@@ -356,14 +371,14 @@ class SiteSettingsViewSet(viewsets.ModelViewSet):
             try:
                 settings = SiteSettings.objects.create(
                     pk=1,
-                    site_name='Diocese Makamba',
-                    description='Site officiel du Diocese Makamba Connect',
-                    contact_email='info@makamba-diocese.org',
+                    site_name='QuickSales',
+                    description='Site officiel de QuickSales',
+                    contact_email='info@quicksales.bi',
                     contact_phone='+257 22 23 45 67',
-                    contact_address='Makamba, Burundi',
-                    hero_title_fr='Diocèse de Makamba',
-                    hero_subtitle_fr='Servir Dieu et notre prochain au cœur de Makamba.',
-                    about_content_fr='Bienvenue sur le site du Diocese Makamba, une communauté dédiée à la croissance spirituelle.',
+                    contact_address='Bujumbura, Burundi',
+                    hero_title_fr='QuickSales',
+                    hero_subtitle_fr='Votre partenaire Data, Marketing & Distribution au Burundi.',
+                    about_content_fr='Bienvenue sur QuickSales, votre partenaire de confiance pour la croissance de votre activité au Burundi.',
                     contact_content_fr='Contactez-nous pour toute question ou demande.',
                 )
                 serializer = self.get_serializer(settings, context={'request': request})

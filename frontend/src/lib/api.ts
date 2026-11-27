@@ -1,5 +1,4 @@
-// ==============================================
-// Client API centralisé pour Makamba Diocese Connect
+// Client API centralisé pour QuickSales
 // Gère les appels vers le backend Django avec fallback
 // ==============================================
 
@@ -24,7 +23,7 @@ import type {
 import axios from 'axios';
 
 // URL de base configurable via .env
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://anglicanemakamba.wuaze.com';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 /**
  * Instance Axios configurée pour l'API

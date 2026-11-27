@@ -85,7 +85,7 @@ const Login = () => {
                             <Cross className="h-10 w-10 text-primary" strokeWidth={2.5} />
                         )}
                     </div>
-                    <h1 className="text-3xl font-heading font-bold text-white mb-1 tracking-tight">{siteSettings?.site_name || "Anglicane Makamba"}</h1>
+                    <h1 className="text-3xl font-heading font-bold text-white mb-1 tracking-tight">{siteSettings?.site_name || "QuickSales"}</h1>
                     <p className="text-slate-400 text-sm font-medium">{t('admin_subtitle', "Administration")}</p>
                 </motion.div>
 

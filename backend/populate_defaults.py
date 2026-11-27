@@ -3,7 +3,7 @@ import django
 from django.utils import timezone
 
 # Configuration de l'environnement Django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'makamba.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'quicksales.settings')
 django.setup()
 
 from api.pages.models import TeamMember, TimelineEvent, DiocesePresentation
@@ -55,8 +55,8 @@ def run():
 
     # 3. Sermons (Videos and Documents)
     print("Création de catégories pour Ressources...")
-    cat_video, _ = SermonCategory.objects.get_or_create(name="Vidéos Diocèse", description="Vidéos de présentation et événements")
-    cat_doc, _ = SermonCategory.objects.get_or_create(name="Documents Officiels", description="Documents, rapports et PDFs")
+    cat_video, _ = SermonCategory.objects.get_or_create(slug="videos-diocese", defaults={"name": "Vidéos Diocèse", "description": "Vidéos de présentation et événements"})
+    cat_doc, _ = SermonCategory.objects.get_or_create(slug="documents-officiels", defaults={"name": "Documents Officiels", "description": "Documents, rapports et PDFs"})
 
     video_data = [
         { "title": "Présentation du Diocèse de Makamba", "video_url": "https://youtube.com/watch?v=demo1", "duration": 4 },
@@ -78,24 +78,28 @@ def run():
     Sermon.objects.all().delete()
 
     print(f"Création de {len(video_data)} vidéos...")
-    for item in video_data:
+    for idx, item in enumerate(video_data, 1):
         Sermon.objects.create(
-            title=item['title'],
+            title_fr=item['title'],
+            title_en=item['title'],
+            slug=f"video-diocese-{idx}",
             category=cat_video,
             content_type='youtube',
-            description="Vidéo d'archive.",
+            description_fr="Vidéo d'archive.",
             video_url=item['video_url'],
             duration_minutes=item['duration'],
             sermon_date=timezone.now()
         )
 
     print(f"Création de {len(doc_data)} documents...")
-    for item in doc_data:
+    for idx, item in enumerate(doc_data, 1):
         Sermon.objects.create(
-            title=item['title'],
+            title_fr=item['title'],
+            title_en=item['title'],
+            slug=f"doc-officiel-{idx}",
             category=cat_doc,
-            content_type='audio', # Using audio content type to store docs for now based on frontend logic
-            description="Document administratif.",
+            content_type='document',
+            description_fr="Document administratif.",
             audio_url=item['audio_url'],
             sermon_date=timezone.now()
         )
@@ -117,60 +121,60 @@ def run():
     Ministry.objects.all().delete()
 
     jeunes = Ministry.objects.create(
-        title="Ministère des Jeunes",
-        mission="Former la jeunesse dans la foi chrétienne et l'accompagner vers un avenir porteur d'espérance.",
+        title_fr="Ministère des Jeunes",
+        mission_fr="Former la jeunesse dans la foi chrétienne et l'accompagner vers un avenir porteur d'espérance.",
         icon="Users",
-        testimony_quote="Le groupe de jeunes m'a donné confiance en moi et une famille spirituelle. Aujourd'hui, je sers ma communauté avec joie.",
+        testimony_quote_fr="Le groupe de jeunes m'a donné confiance en moi et une famille spirituelle. Aujourd'hui, je sers ma communauté avec joie.",
         testimony_author="Pacifique, 22 ans — Paroisse de Makamba Centre",
         image="ministries/jeunes.png"
     )
-    MinistryActivity.objects.create(ministry=jeunes, title="Groupes de prière et d'étude biblique")
-    MinistryActivity.objects.create(ministry=jeunes, title="Camps et retraites spirituelles")
-    MinistryActivity.objects.create(ministry=jeunes, title="Formations en leadership")
-    MinistryActivity.objects.create(ministry=jeunes, title="Activités sportives et culturelles")
-    MinistryActivity.objects.create(ministry=jeunes, title="Projets d'entrepreneuriat jeunesse")
+    MinistryActivity.objects.create(ministry=jeunes, title_fr="Groupes de prière et d'étude biblique")
+    MinistryActivity.objects.create(ministry=jeunes, title_fr="Camps et retraites spirituelles")
+    MinistryActivity.objects.create(ministry=jeunes, title_fr="Formations en leadership")
+    MinistryActivity.objects.create(ministry=jeunes, title_fr="Activités sportives et culturelles")
+    MinistryActivity.objects.create(ministry=jeunes, title_fr="Projets d'entrepreneuriat jeunesse")
 
     femmes = Ministry.objects.create(
-        title="Ministère des Femmes",
-        mission="Encourager et autonomiser les femmes à travers la foi, la solidarité et le développement de compétences.",
+        title_fr="Ministère des Femmes",
+        mission_fr="Encourager et autonomiser les femmes à travers la foi, la solidarité et le développement de compétences.",
         icon="Heart",
-        testimony_quote="Grâce au groupe d'épargne de notre paroisse, j'ai pu ouvrir un petit commerce et subvenir aux besoins de mes enfants.",
+        testimony_quote_fr="Grâce au groupe d'épargne de notre paroisse, j'ai pu ouvrir un petit commerce et subvenir aux besoins de mes enfants.",
         testimony_author="Espérance, mère de 4 enfants — Paroisse de Kayogoro",
         image="ministries/femmes.png"
     )
-    MinistryActivity.objects.create(ministry=femmes, title="Cercles de prière hebdomadaires")
-    MinistryActivity.objects.create(ministry=femmes, title="Formations en couture et artisanat")
-    MinistryActivity.objects.create(ministry=femmes, title="Groupes d'épargne et de crédit")
-    MinistryActivity.objects.create(ministry=femmes, title="Sensibilisation à la santé maternelle")
-    MinistryActivity.objects.create(ministry=femmes, title="Conférences et séminaires")
+    MinistryActivity.objects.create(ministry=femmes, title_fr="Cercles de prière hebdomadaires")
+    MinistryActivity.objects.create(ministry=femmes, title_fr="Formations en couture et artisanat")
+    MinistryActivity.objects.create(ministry=femmes, title_fr="Groupes d'épargne et de crédit")
+    MinistryActivity.objects.create(ministry=femmes, title_fr="Sensibilisation à la santé maternelle")
+    MinistryActivity.objects.create(ministry=femmes, title_fr="Conférences et séminaires")
 
     education = Ministry.objects.create(
-        title="Éducation & Santé",
-        mission="Promouvoir l'accès à une éducation de qualité et à des soins de santé pour les communautés vulnérables.",
+        title_fr="Éducation & Santé",
+        mission_fr="Promouvoir l'accès à une éducation de qualité et à des soins de santé pour les communautés vulnérables.",
         icon="BookOpen",
-        testimony_quote="L'école du diocèse a changé ma vie. Sans la bourse, je n'aurais jamais pu étudier et devenir institutrice.",
+        testimony_quote_fr="L'école du diocèse a changé ma vie. Sans la bourse, je n'aurais jamais pu étudier et devenir institutrice.",
         testimony_author="Claudine, enseignante — Vugizo",
         image="ministries/education.png"
     )
-    MinistryActivity.objects.create(ministry=education, title="Écoles primaires et secondaires diocésaines")
-    MinistryActivity.objects.create(ministry=education, title="Bourses scolaires pour enfants défavorisés")
-    MinistryActivity.objects.create(ministry=education, title="Centres de santé communautaires")
-    MinistryActivity.objects.create(ministry=education, title="Campagnes de vaccination et sensibilisation")
-    MinistryActivity.objects.create(ministry=education, title="Formation des enseignants et agents de santé")
+    MinistryActivity.objects.create(ministry=education, title_fr="Écoles primaires et secondaires diocésaines")
+    MinistryActivity.objects.create(ministry=education, title_fr="Bourses scolaires pour enfants défavorisés")
+    MinistryActivity.objects.create(ministry=education, title_fr="Centres de santé communautaires")
+    MinistryActivity.objects.create(ministry=education, title_fr="Campagnes de vaccination et sensibilisation")
+    MinistryActivity.objects.create(ministry=education, title_fr="Formation des enseignants et agents de santé")
 
     dev_comm = Ministry.objects.create(
-        title="Développement communautaire",
-        mission="Accompagner les communautés vers un développement durable, solidaire et ancré dans les valeurs de l'Évangile.",
+        title_fr="Développement communautaire",
+        mission_fr="Accompagner les communautés vers un développement durable, solidaire et ancré dans les valeurs de l'Évangile.",
         icon="Sprout",
-        testimony_quote="Le projet agricole nous a appris de nouvelles techniques. Notre récolte a doublé cette année, et toute la communauté en profite.",
+        testimony_quote_fr="Le projet agricole nous a appris de nouvelles techniques. Notre récolte a doublé cette année, et toute la communauté en profite.",
         testimony_author="Jean-Baptiste, agriculteur — Mabanda",
         image="ministries/developpement.png"
     )
-    MinistryActivity.objects.create(ministry=dev_comm, title="Projets agricoles et élevage")
-    MinistryActivity.objects.create(ministry=dev_comm, title="Accès à l'eau potable")
-    MinistryActivity.objects.create(ministry=dev_comm, title="Construction de logements sociaux")
-    MinistryActivity.objects.create(ministry=dev_comm, title="Protection de l'environnement")
-    MinistryActivity.objects.create(ministry=dev_comm, title="Formation professionnelle")
+    MinistryActivity.objects.create(ministry=dev_comm, title_fr="Projets agricoles et élevage")
+    MinistryActivity.objects.create(ministry=dev_comm, title_fr="Accès à l'eau potable")
+    MinistryActivity.objects.create(ministry=dev_comm, title_fr="Construction de logements sociaux")
+    MinistryActivity.objects.create(ministry=dev_comm, title_fr="Protection de l'environnement")
+    MinistryActivity.objects.create(ministry=dev_comm, title_fr="Formation professionnelle")
 
 if __name__ == '__main__':
     run()

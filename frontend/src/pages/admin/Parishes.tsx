@@ -238,8 +238,8 @@ const AdminParishes = () => {
                                                     disabled={saveMutation.isPending} 
                                                     className="w-full bg-emerald-600 hover:bg-emerald-700 h-12 rounded-xl text-white font-bold text-lg"
                                                 >
-                                                    {saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}
-                                                    {editingItem ? t('admin_save_changes', "Mettre à jour") : t('admin_confirm_add', "Ajouter la paroisse")}
+                                                    <span>{saveMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}</span>
+                                                    <span>{editingItem ? t('admin_save_changes', "Mettre à jour") : t('admin_confirm_add', "Ajouter la paroisse")}</span>
                                                 </Button>
                                             </DialogFooter>
                                         </form>
