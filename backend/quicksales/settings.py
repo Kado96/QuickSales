@@ -161,48 +161,77 @@ STATIC_URL = "/static/"
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
-
 # ==========================
 # MEDIA (LOCAL VS S3 SUPABASE)
 # ==========================
 
+MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "api.utils.storage.CleanFileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 USE_S3_STORAGE = os.environ.get("USE_S3_STORAGE", "False").lower() == "true"
 
-# On n'active S3 que si on est en prod réelle (USE_LOCAL_SQLITE=False)
-# OU si on est forcé par un script spécifique
-if USE_S3_STORAGE and not USE_LOCAL_SQLITE:
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', 'media')
+AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL')
+
+# On n'active S3 que si on est en prod réelle (USE_LOCAL_SQLITE=False) et que les identifiants S3 sont présents
+if USE_S3_STORAGE and not USE_LOCAL_SQLITE and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY and AWS_S3_ENDPOINT_URL:
+    from botocore.config import Config as BotocoreConfig
+
     if 'storages' not in INSTALLED_APPS:
         INSTALLED_APPS.append('storages')
-    
-    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
-    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
-    AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', 'media')
-    AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL')
+
     AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', 'us-east-1')
     AWS_S3_SIGNATURE_VERSION = os.environ.get('AWS_S3_SIGNATURE_VERSION', 's3v4')
-    
     AWS_S3_ADDRESSING_STYLE = os.environ.get('AWS_S3_ADDRESSING_STYLE', 'path')
-    AWS_DEFAULT_ACL = None if os.environ.get('AWS_DEFAULT_ACL') in [None, 'None'] else os.environ.get('AWS_DEFAULT_ACL')
+    AWS_DEFAULT_ACL = None if os.environ.get('AWS_DEFAULT_ACL') in [None, '', 'None'] else os.environ.get('AWS_DEFAULT_ACL')
     AWS_QUERYSTRING_AUTH = False
-    
-    DEFAULT_FILE_STORAGE = 'api.utils.storage.CleanS3Boto3Storage'
-    
-    # Construction de l'URL publique pour Supabase Storage (Object Storage)
-    # L'ID du projet est la partie avant '.storage.supabase.co' dans Endpoint URL
-    PROJECT_ID = AWS_S3_ENDPOINT_URL.split('//')[1].split('.')[0]
-    
-    # On définit le domaine personnalisé pour pointer vers le Bucket Supabase
-    # Note: On s'arrête au Bucket, la 'location' du Storage (media) fera le reste
-    AWS_S3_CUSTOM_DOMAIN = f"{PROJECT_ID}.supabase.co/storage/v1/object/public/{AWS_STORAGE_BUCKET_NAME}"
-    
-    # MEDIA_URL pointe vers la racine du domaine personnalisé
-    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
     AWS_S3_FILE_OVERWRITE = False
+
+    # Timeouts bornés et désactivation des checksums CRC32 par défaut de botocore >= 1.36
+    # (incompatibles avec l'API S3 de Supabase Storage et source de blocage/freeze lors de l'upload).
+    _s3_client_kwargs = {
+        "signature_version": AWS_S3_SIGNATURE_VERSION,
+        "s3": {"addressing_style": AWS_S3_ADDRESSING_STYLE},
+        "connect_timeout": int(os.environ.get("AWS_S3_CONNECT_TIMEOUT", "10")),
+        "read_timeout": int(os.environ.get("AWS_S3_READ_TIMEOUT", "30")),
+        "retries": {"max_attempts": 2, "mode": "standard"},
+    }
+    try:
+        AWS_S3_CLIENT_CONFIG = BotocoreConfig(
+            **_s3_client_kwargs,
+            request_checksum_calculation="when_required",
+            response_checksum_validation="when_required",
+        )
+    except TypeError:
+        AWS_S3_CLIENT_CONFIG = BotocoreConfig(**_s3_client_kwargs)
+
+    STORAGES["default"] = {
+        "BACKEND": "api.utils.storage.CleanS3Boto3Storage",
+    }
+
+    # Construction de l'URL publique pour Supabase Storage (Object Storage)
+    custom_domain = os.environ.get('AWS_S3_CUSTOM_DOMAIN')
+    if not custom_domain and '//' in AWS_S3_ENDPOINT_URL:
+        PROJECT_ID = AWS_S3_ENDPOINT_URL.split('//')[1].split('.')[0]
+        custom_domain = f"{PROJECT_ID}.supabase.co/storage/v1/object/public/{AWS_STORAGE_BUCKET_NAME}"
+
+    if custom_domain:
+        AWS_S3_CUSTOM_DOMAIN = custom_domain
+        MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
+    else:
+        MEDIA_URL = f"{AWS_S3_ENDPOINT_URL.rstrip('/')}/{AWS_STORAGE_BUCKET_NAME}/"
 else:
-    DEFAULT_FILE_STORAGE = 'api.utils.storage.CleanFileSystemStorage'
     MEDIA_URL = "/api/media/"
-    MEDIA_ROOT = BASE_DIR / "media"
 
 # ==========================
 # DEFAULT PRIMARY KEY

@@ -1,15 +1,29 @@
+export interface AnnouncementImage {
+    id: number;
+    image: string;
+    image_url: string | null;
+    caption?: string | null;
+    order: number;
+}
+
 export interface Announcement {
     id: number;
     title: string;
     content: string;
+    title_fr?: string | null;
+    title_en?: string | null;
+    content_fr?: string | null;
+    content_en?: string | null;
     image_url: string;
     category: string;
+    category_display?: string;
     created_at: string;
     event_date?: string;
     is_active: boolean;
     priority: string;
     image?: string;
     image_display?: string;
+    gallery?: AnnouncementImage[];
     video_url: string | null;
     audio_url: string | null;
 }
