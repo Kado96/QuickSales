@@ -30,6 +30,12 @@ if ($portInUse) {
     Write-Host ""
 }
 
+# Dev local: SQLite. DATABASE_URL reste dans .env pour sync/prod.
+$env:USE_LOCAL_SQLITE = "True"
+$env:DEBUG = "True"
+$env:PYTHONUNBUFFERED = "1"
+Write-Host "Mode: USE_LOCAL_SQLITE=True (local rapide). Prod = Supabase via DATABASE_URL." -ForegroundColor Cyan
+
 # Utiliser 0.0.0.0 pour ecouter sur toutes les interfaces
 # Cela permet au serveur d'etre accessible sur toutes les adresses IP de la machine
 Write-Host "Demarrage du serveur sur 0.0.0.0:8000..." -ForegroundColor Yellow
@@ -50,5 +56,5 @@ Write-Host "Serveur en cours de demarrage..." -ForegroundColor Cyan
 Write-Host "   Appuyez sur Ctrl+C pour arreter" -ForegroundColor Gray
 Write-Host ""
 
-& ".\venv\Scripts\python.exe" manage.py runserver 0.0.0.0:8000
+& ".\venv\Scripts\python.exe" -u manage.py runserver 0.0.0.0:8000
 

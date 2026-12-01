@@ -32,6 +32,11 @@ if ($portInUse) {
 $targetIP = "127.0.0.1"
 $ipConfig = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -eq $targetIP }
 
+# Dev local: SQLite. DATABASE_URL reste dans .env pour sync/prod.
+$env:USE_LOCAL_SQLITE = "True"
+$env:DEBUG = "True"
+Write-Host "Mode: USE_LOCAL_SQLITE=True (local rapide). Prod = Supabase via DATABASE_URL." -ForegroundColor Cyan
+
 # Utiliser localhost pour le developpement (proxy Vite)
 Write-Host "Demarrage du serveur sur localhost:8000..." -ForegroundColor Yellow
 Write-Host "Le proxy Vite redirigera les requetes /api vers ce serveur" -ForegroundColor Cyan
@@ -45,4 +50,5 @@ Write-Host "Serveur en cours de demarrage sur http://$serverAddress..." -Foregro
 Write-Host "   Appuyez sur Ctrl+C pour arreter" -ForegroundColor Gray
 Write-Host ""
 
-& ".\venv\Scripts\python.exe" manage.py runserver $serverAddress
+$env:PYTHONUNBUFFERED = "1"
+& ".\venv\Scripts\python.exe" -u manage.py runserver $serverAddress

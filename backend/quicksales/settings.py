@@ -132,7 +132,7 @@ else:
     }
 
 # ==========================
-# PASSWORD VALIDATION
+# PASSWORD VALIDATION / HASHERS
 # ==========================
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -141,6 +141,23 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# En local SQLite: hasher rapide en premier (login instantané).
+# En prod: PBKDF2 standard uniquement. Les hashs prod restent vérifiables en local.
+_DEFAULT_PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
+if USE_LOCAL_SQLITE:
+    PASSWORD_HASHERS = [
+        "quicksales.hashers.FastPBKDF2PasswordHasher",
+        *_DEFAULT_PASSWORD_HASHERS,
+    ]
+else:
+    PASSWORD_HASHERS = _DEFAULT_PASSWORD_HASHERS
 
 # ==========================
 # INTERNATIONALIZATION

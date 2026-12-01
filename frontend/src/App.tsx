@@ -44,7 +44,15 @@ const AdminDocumentation = lazy(() => import("./pages/admin/Documentation"));
 const AdminMessages = lazy(() => import("./pages/admin/Messages"));
 const AdminMediaManager = lazy(() => import("./pages/admin/MediaManager"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+  },
+});
 
 const PageLoader = () => (
   <div className="h-screen w-full flex items-center justify-center bg-[#f8fafc]">
@@ -99,7 +107,9 @@ const hexToHsl = (hex: string) => {
 const AppContent = () => {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
-  const { data: siteSettings } = useSiteSettings();
+  const { data: siteSettings, isError: isSiteSettingsUnavailable } = useSiteSettings({
+    enabled: !isAdmin,
+  });
 
   // Apply dynamic colors from settings
   useEffect(() => {
@@ -123,6 +133,12 @@ const AppContent = () => {
       }
     }
   }, [siteSettings]);
+
+  // Les pages publiques ne doivent jamais afficher leur contenu local de
+  // démonstration lorsque le backend n'est pas joignable.
+  if (!isAdmin && isSiteSettingsUnavailable) {
+    return null;
+  }
 
   return (
     <>

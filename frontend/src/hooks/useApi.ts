@@ -124,7 +124,7 @@ export function useSermonCategories() {
 /**
  * Hook pour les réglages du site
  */
-export function useSiteSettings() {
+export function useSiteSettings(options?: { enabled?: boolean }) {
     const { i18n } = useTranslation();
     const lang = (i18n.language || 'fr').split('-')[0].toLowerCase();
     return useQuery<SiteSettings>({
@@ -134,6 +134,7 @@ export function useSiteSettings() {
             if (!data) throw new Error('Could not fetch site settings');
             return data;
         },
+        enabled: options?.enabled ?? true,
         staleTime: 1000, // 1 second - pour une mise à jour instantanée après modification en admin
     });
 }
